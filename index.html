@@ -114,7 +114,7 @@ svg.staff{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;ove
 .nh.hi ellipse:first-child,.sym.hi>*{fill:var(--acc)}
 .nh.ok ellipse:first-child{fill:var(--ok)}.nh.bad ellipse:first-child{fill:var(--bad)}
 .nh.ghost{opacity:.4}
-svg.place{cursor:pointer;touch-action:manipulation}
+svg.place{cursor:pointer;touch-action:manipulation}.gh .nh.hi ellipse:first-child{fill:var(--acc)}
 .sym ellipse,.sym circle,.sym rect,.sym path{fill:var(--ink)}.sym line,.beam{stroke:var(--ink)}
 .sym line{stroke-width:1.6}.beam{stroke-width:6}
 .sym .hol{fill:var(--card);stroke:var(--ink);stroke-width:2.2}
@@ -150,7 +150,7 @@ svg.kb{display:block;width:100%;height:auto;max-height:190px;touch-action:manipu
 .opt small{font-weight:500;font-size:13px;color:var(--mute);margin-top:3px}
 .opt svg{height:40px;width:auto}
 @media(hover:hover){.opt:hover:not(:disabled){box-shadow:var(--sh),inset 0 0 0 2px var(--acc)}}
-.opt.ok{background:var(--okbg);box-shadow:inset 0 0 0 2px var(--ok)}.opt.bad{background:var(--badbg);box-shadow:inset 0 0 0 2px var(--bad)}
+.opt.ok{background:var(--ok);color:#fff;box-shadow:none}.opt.bad{background:var(--bad);color:#fff;box-shadow:none}.opt.ok small,.opt.bad small{color:rgba(255,255,255,.85)}.opt.ok svg *,.opt.bad svg *{fill:#fff;stroke:#fff}
 .opt:disabled{cursor:default}
 .fb{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:16px max(16px,calc(50% - 360px)) calc(16px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;animation:up .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(0,0,0,.08)}
 .fb.inline{position:static;border-radius:18px;margin-top:14px;animation:none;box-shadow:none;padding:14px 16px}
@@ -187,7 +187,7 @@ table.names td,table.names th{text-align:center;font-weight:700}
 .field>b{font-size:15px}
 .seg{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--fill);padding:3px;border-radius:11px;align-self:flex-start;max-width:100%}
 .seg button{min-height:36px;padding:5px 14px;border-radius:9px;border:0;background:none;font-weight:600;font-size:15px}
-.seg button.on{background:var(--card2);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.seg button.on{background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(200,35,90,.35)}
 textarea{width:100%;min-height:90px;font:16px/1.4 ui-monospace,monospace;border-radius:14px;border:0;background:var(--fill);color:var(--ink);padding:12px}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
 .sheet .card{width:min(560px,100%);max-height:92vh;overflow:auto;padding:10px 20px calc(20px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;animation:up .3s cubic-bezier(.2,.8,.2,1)}
@@ -398,8 +398,8 @@ function makeQ(id,mode){const [k,x,y]=id.split(':');const q={id,mode,kind:'choic
  case'keyName':{const p=k=='a'?{l:+x,a:+y,o:pick([3,4])}:{l:+x,a:0,o:pick([3,4])},m=midi(p);q.prompt='What is this key called?';q.fig=kbSVG(48,71,{hl:{[m]:'hi'}});Object.assign(q,noteOpts(p));q.check=v=>v==p.l+':'+p.a;q.reveal=nm(p);q.sound=()=>tone(m);break}
  case'nameKey':{const p=k=='a'?{l:+x,a:+y,o:4}:{l:+x,a:0,o:4},pc=midi(p)%12;q.kind='key';q.prompt=`Tap any <b>${nm(p)}</b> on the keyboard`;q.kb=[48,71];q.check=v=>v%12==pc;q.reveal=nm(p);q.correctKeys=range(48,71).filter(m=>m%12==pc);break}
  case'staffName':{const p=noteP();q.prompt='Name this note';q.fig=staffSVG({clef,notes:[{p}]});Object.assign(q,noteOpts(p));q.check=v=>v==p.l+':'+p.a;q.reveal=nm(p)+(k!='a'?` <span class="mute">(${lt(p)}${p.o})</span>`:'');q.sound=()=>tone(midi(p));break}
- case'staffKey':{const p=noteP(),m=midi(p),d=dOf(p),led=clef=='t'?(d<28||d>40):(d<16||d>28);q.kind='key';q.prompt='Tap the key for this note';q.fig=staffSVG({clef,notes:[{p}]});q.kb=clef=='t'?(led?[57,88]:[60,84]):(led?[36,67]:[40,60]);q.check=v=>v==m;q.reveal=`${nm(p)} (${lt(p)}${p.o})`;q.correctKeys=[m];break}
- case'nameStaff':{const p=noteP(),bd=clef=='t'?30:18;q.kind='place';q.prompt=`Place <b>${nm(p)}</b> on the staff`;q.clef=clef;q.range=[bd-3,bd+11];q.check=v=>((v%7)+7)%7==p.l;q.reveal=nm(p);q.target=p;q.fig=staffSVG({clef,place:q.range});break}
+ case'staffKey':{const p=noteP(),m=midi(p),d=dOf(p),led=clef=='t'?(d<28||d>40):(d<16||d>28);q.kind='key';q.prompt='Tap the key for this note';q.fig=staffSVG({clef,notes:[{p}]});q.kb=clef=='t'?(led?[57,88]:[60,84]):(led?[36,67]:[40,60]);q.kb=[Math.min(q.kb[0],m-(BLK.includes((m-1)%12)?2:1)),Math.max(q.kb[1],m+(BLK.includes((m+1)%12)?2:1))].map((v,i)=>{while(BLK.includes(v%12))v+=i?1:-1;return v});q.check=v=>v==m;q.reveal=`${nm(p)} (${lt(p)}${p.o})`;q.correctKeys=[m];break}
+ case'nameStaff':{const p=noteP(),bd=clef=='t'?30:18;q.kind='place';q.prompt=`Place <b>${nm(p)}</b> on the staff`;q.clef=clef;q.range=[bd-3,bd+11];q.check=v=>((v%7)+7)%7==p.l;q.reveal=nm(p);q.target=p;q.fig=staffSVG({clef,place:q.range,w:240}).replace('class="staff place"','class="staff place" style="max-width:520px"');break}
  case'rBeats':{const b=RV[x][0];q.prompt='How many beats does this last in 4/4 time?';q.fig=symSVG(x,90).replace('<svg','<svg style="height:120px;width:auto"');const os=shuffle([4,3,2,1.5,1,.5,.25].filter(v=>v!=b)).slice(0,3);q.opts=shuffle([b,...os]).map(v=>({v,h:optH(fmtB(v),v==1?'beat':'beats')}));q.cls='n4';q.check=v=>v==b;q.reveal=`${RV[x][1]}: ${fmtB(b)} beat${b==1?'':'s'}`;break}
  case'rFill':{const b=RV[x][0];let rem=4-b,arr=[];if(rem%1){arr.push(pick(['e','re']));rem-=.5}
   while(rem>0){const c=[['h',2],['q',1],['ee',1],['rq',1],['dqe',2],['q',1]].filter(o=>o[1]<=rem);const o=pick(c);arr.push(o[0]);rem-=o[1]}
@@ -412,16 +412,16 @@ function makeQ(id,mode){const [k,x,y]=id.split(':');const q={id,mode,kind:'choic
  case'intKeys':{const it=INTK[x],m=60+rnd(12);q.prompt='Name the interval between the two keys';q.fig=kbSVG(60,84,{hl:{[m]:'hi',[m+it.s]:'hi'}});q.opts=intOpts(x);q.check=v=>v==x;q.reveal=`${it.name} (${it.s} half steps)`;q.sound=()=>seq([m,m+it.s],.55);break}
  case'intEar':{const it=INTK[x],m=53+rnd(14);q.prompt='Listen. Which interval is it?';q.auto=1;q.sound=()=>seq([m,m+it.s],.6);q.fig=`<div class="tools"><button class="btn" data-replay>▶ Play again</button><button class="btn ghost" data-play="${m},${m+it.s}" data-pm="chord">Together</button></div><p class="small mute">Song cue after you answer</p>`;q.opts=intOpts(x);q.check=v=>v==x;q.reveal=`${it.name}. Think: ${it.song}`;break}
  case'scaleBuild':{const t=kTon(+x),sc=scaleOf(t),pcs=new Set(sc.map(p=>midi(p)%12));q.kind='build';q.need=7;q.kb=[60,84];q.prompt=`Tap the 7 notes of <b>${keyN(t)}</b>`;q.check=sel=>sel.length==7&&sel.every(m=>pcs.has(m%12))&&new Set(sel.map(m=>m%12)).size==7;q.pcs=pcs;q.reveal=sc.map(nm).join(' · ');q.sound=()=>seq([...sc.map(midi),midi(t)+12],.32,.6);break}
- case'scaleDegree':{const t=kTon(+x),sc=scaleOf(t),dg=1+rnd(6),c=sc[dg];const cands=[c,{l:c.l,a:c.a+1},{l:c.l,a:c.a-1},sc[(dg+1)%7],sc[dg-1]].filter(p=>Math.abs(p.a)<=1);const seen=new Set(),os=[];for(const p of cands){const kk=p.l+':'+p.a;if(!seen.has(kk)){seen.add(kk);os.push(p)}}
+ case'scaleDegree':{const t=kTon(+x),sc=scaleOf(t),dg=1+rnd(6),c=sc[dg];const cands=[c,{l:c.l,a:c.a+1},{l:c.l,a:c.a-1},sc[(dg+1)%7],sc[dg-1],sc[(dg+2)%7],sc[(dg+5)%7]].filter(p=>Math.abs(p.a)<=1);const seen=new Set(),os=[];for(const p of cands){const kk=p.l+':'+p.a;if(!seen.has(kk)){seen.add(kk);os.push(p)}}
   q.prompt=`What is the <b>${ORD[dg+1]}</b> note of <b>${keyN(t)}</b>?`;q.opts=shuffle([os[0],...shuffle(os.slice(1)).slice(0,3)]).map(p=>({v:p.l+':'+p.a,h:nmH(p)}));q.cls='n4';q.check=v=>v==c.l+':'+c.a;q.reveal=`${nm(c)}. The scale: ${sc.map(nm).join(' · ')}`;q.fig=`<div class="tools">${playBtn(sc.map(midi),'Hear the scale')}</div>`;break}
  case'ksName':{const i=+x,cl=pick(['t','b']);q.prompt='Which major key has this key signature?';q.fig=staffSVG({clef:cl,ks:KEYS[i][2]});q.opts=keyOpts(i);q.cls='n4';q.check=v=>v==i;q.reveal=`${keyN(kTon(i))}: ${sigLabel(KEYS[i][2])}`;break}
  case'ksCount':{const i=+x,c=KEYS[i][2];const vals=[c];for(const d of shuffle([1,-1,2,-2,-2*c])){const v=c+d;if(v>=-7&&v<=7&&!vals.includes(v))vals.push(v);if(vals.length==4)break}
   q.prompt=`How many sharps or flats are in <b>${keyN(kTon(i))}</b>?`;q.opts=shuffle(vals).map(v=>({v,h:`<b>${sigLabel(v)}</b>`}));q.check=v=>v==c;q.reveal=sigLabel(c);q.fig=staffSVG({clef:'t'}).replace('<svg','<svg style="opacity:.35"');break}
  case'mkName':{const i=+x,cl=pick(['t','b']);q.prompt='Which minor key has this key signature?';q.fig=staffSVG({clef:cl,ks:KEYS[i][2]});q.opts=keyOpts(i,1);q.cls='n4';q.check=v=>v==i;q.reveal=`${keyN(relMin(i),1)} (relative of ${keyN(kTon(i))})`;break}
  case'mkRel':{const i=+x,t=kTon(i);q.prompt=`What is the relative minor of <b>${keyN(t)}</b>?`;const par={...t};const os=keyOpts(i,1);if(!os.some(o=>keyN(relMin(o.v),1)==keyN(par,1))){os[os.findIndex(o=>o.v!=i)]={v:'par',h:`<b>${keyN(par,1)}</b>`}}q.opts=os;q.cls='n4';q.check=v=>v==i;q.reveal=`${keyN(relMin(i),1)}: start on the 6th note of ${keyN(t)}`;q.fig=`<div class="tools">${playBtn(scaleOf(t).map(midi),'Hear '+esc(keyN(t)))}</div>`;break}
- case'chStaff':case'chBuild':case'chEar':{let r,c;do{r={l:rnd(7),a:Math.random()<.2?pick([1,-1]):0,o:4};c=triad(r,x)}while(!c||Math.abs(r.a)&&((r.l==2||r.l==6)&&r.a>0||(r.l==3||r.l==0)&&r.a<0));
+ case'chStaff':case'chBuild':case'chEar':{let r,c;do{r={l:rnd(7),a:Math.random()<.2?pick([1,-1]):0,o:4};c=triad(r,x)}while(!c||Object.keys(TRI).some(z=>!triad(r,z))||Math.abs(r.a)&&((r.l==2||r.l==6)&&r.a>0||(r.l==3||r.l==0)&&r.a<0));
   const ms=c.map(midi);
-  if(mode=='chStaff'){q.prompt='Name this chord';q.fig=staffSVG({clef:'t',notes:c.map(p=>({p})),chord:true})+`<div class="tools">${playBtn(ms,'Hear it','chord')}</div>`;q.opts=shuffle(Object.keys(TRI)).filter(z=>triad(r,z)||z==x).map(z=>({v:z,h:optH(nm(r),TRI[z][2])}));q.cls='n4';q.check=v=>v==x;q.reveal=`${nm(r)} ${TRI[x][2]}: ${c.map(nm).join(' · ')}`;q.sound=()=>chord(ms)}
+  if(mode=='chStaff'){q.prompt='Name this chord';q.fig=staffSVG({clef:'t',notes:c.map(p=>({p})),chord:true})+`<div class="tools">${playBtn(ms,'Hear it','chord')}</div>`;q.opts=shuffle(Object.keys(TRI)).map(z=>({v:z,h:optH(nm(r),TRI[z][2])}));q.cls='n4';q.check=v=>v==x;q.reveal=`${nm(r)} ${TRI[x][2]}: ${c.map(nm).join(' · ')}`;q.sound=()=>chord(ms)}
   else if(mode=='chBuild'){const pcs=new Set(ms.map(m=>m%12));q.kind='build';q.need=3;q.kb=[60,84];q.prompt=`Build <b>${nm(r)} ${TRI[x][2]}</b> (3 keys)`;q.pcs=pcs;q.check=sel=>sel.length==3&&sel.every(m=>pcs.has(m%12))&&new Set(sel.map(m=>m%12)).size==3;q.reveal=c.map(nm).join(' · ');q.sound=()=>chord(ms)}
   else{const b=48+rnd(10),rel=[0,TRI[x][0][1],TRI[x][1][1]];q.prompt='Listen. What kind of chord is it?';q.auto=1;q.sound=()=>{seq(rel.map(z=>b+z),.35,.8);chord(rel.map(z=>b+z),1.2)};q.fig=`<div class="tools"><button class="btn" data-replay>▶ Play again</button></div>`;q.opts=['maj','min','dim','aug'].map(z=>({v:z,h:optH(TRI[z][2][0].toUpperCase()+TRI[z][2].slice(1))}));q.cls='n4';q.check=v=>v==x;q.reveal=TRI[x][2][0].toUpperCase()+TRI[x][2].slice(1)}
   break}
@@ -601,14 +601,17 @@ function nextQ(){if(!G)return;if(G.sprint){if(Date.now()>=G.end)return finish();
 function renderQuiz(){const q=G.q;setActive();const tot=G.sprint?0:G.list.length;
  let body='';
  if(q.kind=='choice')body=`<div class="opts ${q.cls||''}" id="opts">${q.opts.map((o,i)=>`<button class="opt" data-ans="${esc(JSON.stringify(o.v))}" data-i="${i}">${o.h}</button>`).join('')}</div>`;
+ else if(q.kind=='place')body=`<div class="row" style="justify-content:center"><button class="btn ghost sm" id="pdn" aria-label="Move note down">▼ Lower</button><button class="btn ghost sm" id="pup" aria-label="Move note up">▲ Higher</button><button class="btn" id="pchk" disabled>Check</button></div>`;
  else if(q.kind=='key'||q.kind=='build')body=`<div class="fig wide" id="kbf" style="padding:8px">${kbSVG(q.kb[0],q.kb[1])}</div>${q.kind=='build'?`<div class="row" style="justify-content:center"><span class="small mute" id="selc">0 of ${q.need} selected</span><button class="btn ghost sm" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`:''}`;
  main.innerHTML=`<div class="quiz"><div class="qtop"><button class="x" id="qx" aria-label="End session">✕</button>${G.sprint?`<div class="pbar"><i style="width:100%"></i></div><span class="timer" id="timer">${Math.max(0,Math.ceil((G.end-Date.now())/1000))}s</span><b>${G.ok}</b>`:`<div class="pbar"><i style="width:${G.i/tot*100}%"></i></div><span class="small mute">${G.i+1}/${tot}</span>`}</div>
   <p class="small mute" style="text-align:center;margin:0 0 4px">${esc(G.title)}${q.retry?' · one more try':''}</p><p class="prompt">${q.prompt}</p>
   ${q.fig?`<div class="fig" id="qfig">${q.fig}</div>`:''}${body}<div id="fbx"></div>
-  <p class="hint kbd">${q.kind=='choice'?'Keys: 1 to '+q.opts.length+(q.cls=='n7'&&q.mode!='degEar'?' or the letters C to B':'')+(q.auto?' · R replays':''):q.kind=='place'?'Tap a line or space':'Tap the keys on the piano'}</p></div>`;
+  <p class="hint kbd">${q.kind=='choice'?'Keys: 1 to '+q.opts.length+(q.cls=='n7'&&q.mode!='degEar'?' or the letters C to B':'')+(q.auto?' · R replays':''):q.kind=='place'?'Tap a line or space, adjust with Higher or Lower, then Check':'Tap the keys on the piano'}</p></div>`;
  $('#qx').onclick=()=>{endGame();render()};
- if(q.kind=='build'){$('#clr').onclick=()=>{G.sel=[];updSel()};$('#chk').onclick=()=>answer(G.sel.slice())}}
-function updSel(){$$('#kbf [data-m]').forEach(r=>r.classList.toggle('sel',G.sel.includes(+r.dataset.m)));$('#selc').textContent=`${G.sel.length} of ${G.q.need} selected`;$('#chk').disabled=G.sel.length!=G.q.need}
+ if(q.kind=='build'){$('#clr').onclick=()=>{G.sel=[];updSel()};$('#chk').onclick=()=>answer(G.sel.slice())}
+ if(q.kind=='place'){G.pd=null;$('#pup').onclick=()=>setPlace((G.pd??q.range[0]+4)+1);$('#pdn').onclick=()=>setPlace((G.pd??q.range[0]+4)-1);$('#pchk').onclick=()=>{if(G.pd!=null)answer(G.pd)}}}
+function setPlace(d){const q=G.q;if(!q||q.kind!='place'||G.answered)return;d=Math.max(q.range[0],Math.min(q.range[1],d));G.pd=d;const svg=$('#qfig svg[data-place]'),bd=q.clef=='t'?30:18;$('.gh',svg).innerHTML=noteG(150+17,0,fromD(d),k=>BOT-(k-bd)*LG/2,bd,'hi');$('#pchk').disabled=false;tone(midi(fromD(d)),0,.6,.15)}
+function updSel(){$$('#kbf [data-m]').forEach(r=>r.classList.toggle('sel',G.sel.includes(+r.dataset.m)));$('#selc').textContent=G.sel.length==G.q.need?'Ready: tap Check':`${G.sel.length} of ${G.q.need} keys`;$('#chk').disabled=G.sel.length!=G.q.need}
 function answer(v){if(!G||G.answered)return;const q=G.q,ok=!!q.check(v),ms=Date.now()-q.t;G.answered=true;G.done++;if(ok)G.ok++;if(!q.retry){G.first++;if(ok)G.firstOk++}
  rec(q.id,ok,ms);
  if(q.kind=='choice'){$$('#opts .opt').forEach(b=>{b.disabled=true;const bv=JSON.parse(b.dataset.ans);if(q.check(bv))b.classList.add('ok');else if(JSON.stringify(bv)===JSON.stringify(v))b.classList.add('bad')});if(q.sound&&!q.auto)q.sound();if(q.auto&&q.mode!='hlEar')setTimeout(()=>q.sound(),150)}
@@ -717,15 +720,16 @@ document.addEventListener('pointerdown',e=>{const k=e.target.closest&&e.target.c
  if(G&&!G.answered&&$('#kbf')&&$('#kbf').contains(k)){e.preventDefault();if(G.q.kind=='key')answer(m);else if(G.q.kind=='build'){tone(m,0,.8);const i=G.sel.indexOf(m);if(i>=0)G.sel.splice(i,1);else if(G.sel.length<G.q.need)G.sel.push(m);updSel()}return}
  if(!G||G.answered){tone(m);k.classList.add('hi');setTimeout(()=>k.classList.remove('hi'),250)}});
 const placeD=(svg,e)=>{const r=svg.getBoundingClientRect(),y=(e.clientY-r.top)*SH/r.height,bd=svg.dataset.place=='t'?30:18;return Math.max(+svg.dataset.lo,Math.min(+svg.dataset.hi,bd+Math.round((BOT-y)/(LG/2))))};
-document.addEventListener('pointermove',e=>{const svg=e.target.closest&&e.target.closest('svg[data-place]');if(!svg||!G||G.answered)return;const d=placeD(svg,e),bd=svg.dataset.place=='t'?30:18;$('.gh',svg).innerHTML=noteG(150+17,0,fromD(d),k=>BOT-(k-bd)*LG/2,bd,'ghost')});
-document.addEventListener('click',e=>{const svg=e.target.closest&&e.target.closest('svg[data-place]');if(!svg||!G||G.answered||G.q.kind!='place')return;answer(placeD(svg,e))});
+document.addEventListener('pointermove',e=>{const svg=e.target.closest&&e.target.closest('svg[data-place]');if(!svg||!G||G.answered||G.pd!=null||e.pointerType!='mouse')return;const d=placeD(svg,e),bd=svg.dataset.place=='t'?30:18;$('.gh',svg).innerHTML=noteG(150+17,0,fromD(d),k=>BOT-(k-bd)*LG/2,bd,'ghost')});
+document.addEventListener('click',e=>{const svg=e.target.closest&&e.target.closest('svg[data-place]');if(!svg||!G||G.answered||G.q.kind!='place')return;setPlace(placeD(svg,e))});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
  if(main.querySelector('#tapb')&&!e.repeat&&!e.metaKey&&!e.ctrlKey){e.preventDefault();tapHit();return}
  if(!G)return;const q=G.q;
  if(G.answered){if(e.key=='Enter'||e.key==' '){e.preventDefault();advance()}return}
  if(e.key=='r'&&q.sound){q.sound();return}
  if(q.kind=='choice'){const n=+e.key;if(n>=1&&n<=q.opts.length){answer(q.opts[n-1].v);return}const li='cdefgab'.indexOf(e.key.toLowerCase());if(li>=0&&q.cls=='n7'&&q.mode!='degEar'&&e.key.length==1){answer(li+':0')}}
- if(q.kind=='build'&&e.key=='Enter'&&G.sel.length==q.need)answer(G.sel.slice())});
+ if(q.kind=='build'&&e.key=='Enter'&&G.sel.length==q.need)answer(G.sel.slice());
+ if(q.kind=='place'){if(e.key=='ArrowUp'){e.preventDefault();setPlace((G.pd??q.range[0]+4)+1)}if(e.key=='ArrowDown'){e.preventDefault();setPlace((G.pd??q.range[0]+4)-1)}if(e.key=='Enter'&&G.pd!=null)answer(G.pd)}});
 function onHash(){const h=location.hash.slice(1);const r=['today','learn','practice','reference','progress'].includes(h)?h:'today';endGame();lessonPos=null;TP=null;TPrun=null;route=r;render()}
 window.addEventListener('hashchange',onHash);
 document.addEventListener('click',e=>{if(e.target.closest('[data-settings]'))openSettings(false);else if(e.target.closest('[data-streak]'))location.hash='progress'});
@@ -733,6 +737,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPro
 if('serviceWorker' in navigator&&location.protocol=='https:'&&location.hostname.endsWith('github.io')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 onHash();if(!S.set.welcomed)openSettings(true);
 cloudInit();
+window.__dcTest={makeQ,modesFor,UNITS,DRILLS,G:()=>G};
 }
 </script>
 </body>
