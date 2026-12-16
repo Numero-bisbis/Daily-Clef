@@ -1,5 +1,5 @@
 // Daily Clef service worker: works offline after the first visit.
-const CACHE = 'dailyclef-v3';
+const CACHE = 'dailyclef-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
