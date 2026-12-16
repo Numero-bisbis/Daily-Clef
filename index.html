@@ -249,11 +249,33 @@ textarea{width:100%;min-height:90px;font:16px/1.4 ui-monospace,monospace;border-
  .tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
  .tap{min-height:90px}
 }
+/* toggle squash + tap pill glide */
+.seg{position:relative;isolation:isolate}
+.seg .glide{position:absolute;left:0;top:0;border-radius:9px;background:var(--acc);box-shadow:0 2px 8px rgba(200,35,90,.35);z-index:-1;pointer-events:none;transition:scale .22s cubic-bezier(.3,1.4,.5,1),opacity .15s}
+.seg.press .glide{scale:1.06 .86}
+.seg.ready button.on{background:none;box-shadow:none}
+.seg button{transition:color .25s;position:relative}
+.seg button.on{color:#fff}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;font-weight:600;font-size:16px;cursor:pointer}
+.sw{flex:none;width:51px;height:31px;border-radius:99px;border:0;padding:0;background:var(--fill);position:relative;transition:background .25s;cursor:pointer}
+.sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:99px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:left .32s cubic-bezier(.3,1.35,.5,1),width .2s cubic-bezier(.3,1.35,.5,1)}
+.sw.on{background:var(--acc)}
+.sw.on i{left:22px}
+.sw:active i{width:34px}
+.sw.on:active i{left:15px}
+nav.tabs{isolation:isolate}
+nav.tabs a{position:relative;transition:color .2s,scale .15s}
+nav.tabs a:active{scale:.92}
+.tglide{position:absolute;left:0;top:0;border-radius:14px;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--acc) 13%,transparent);transition:opacity .2s}
+nav.tabs.ready a.on{background:none}
+@media(min-width:900px){.tglide{border-radius:10px;background:var(--fill)}}
+.pill:active,.icon:active{scale:.92}.pill,.icon{transition:scale .15s}
+.opt{transition:transform .1s,background .2s,color .2s}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<nav class="tabs" id="tabs" aria-label="Main">
+<nav class="tabs" id="tabs" aria-label="Main"><i class="tglide" aria-hidden="true"></i>
     <div class="brand"><span>𝄞</span>Daily Clef</div>
     <a href="#today" data-r="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</a>
     <a href="#learn" data-r="learn"><svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3-9 3z"/><path d="M7 8v5c0 2 2.5 3 5 3s5-1 5-3V8"/></svg>Learn</a>
@@ -566,7 +588,7 @@ const TITLES={today:'Today',learn:'Learn',practice:'Practice',reference:'Referen
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.9 2.3-5 .2 1.6 1 2.6 2 3-.6-3.4.2-6.4.7-9z"/></svg>';
 const GEAR='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const LT=(t,sub,eyebrow)=>`<div class="lt"><div>${eyebrow?`<p class="eyebrow">${eyebrow}</p>`:''}<h1>${t}</h1>${sub?`<p class="mute">${sub}</p>`:''}</div><div class="acts"><button class="pill" data-streak aria-label="Day streak">${FLAME}${streak()}</button><button class="icon" data-settings aria-label="Settings">${GEAR}</button></div></div>`;
-function setActive(){$$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.r==route));document.body.classList.toggle('focus',!!(G||lessonPos||TP||main.dataset.sum));$('#navt').textContent=TITLES[route]||'';navScroll()}
+function setActive(){$$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.r==route));requestAnimationFrame(()=>tabGlide(true));document.body.classList.toggle('focus',!!(G||lessonPos||TP||main.dataset.sum));$('#navt').textContent=TITLES[route]||'';navScroll()}
 function navScroll(){$('#navbar').classList.toggle('show',window.scrollY>52)}
 window.addEventListener('scroll',navScroll,{passive:true});
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -632,9 +654,10 @@ const DRILLS=[
  {id:'hl',t:'Higher or lower',d:'The first step in ear training.',gen:()=>itemsGen(['e:hl'],['hlEar'])}];
 const DCOL={read:['#ff9500','𝅝'],tokey:['#34c759','𝄞'],write:['#007aff','𝄢'],keys:['#5856d6','♯'],int:['#ff2d55','♫'],intear:['#af52de','♪'],scales:['#30b0c7','♬'],keysig:['#a2845e','♭'],chords:['#ff3b30','♮'],chear:['#5ac8fa','♩'],rhythm:['#ffcc00','𝅘𝅥𝅮'],tap:['#ff9500','𝄐'],deg:['#34c759','♪'],hl:['#007aff','♩']};
 function drillCard(dr){const b=S.best[dr.id],c=DCOL[dr.id]||['#8e8e93','♪'];return`<div class="card"><div class="dicon" style="background:${c[0]}">${c[1]}</div><h3>${dr.t}</h3><p class="small mute">${dr.d}</p>${dr.tap?`<button class="btn sm" data-tap>Start</button>`:`<div class="row"><button class="btn sm" data-drill="${dr.id}">20 questions</button><button class="btn sm line" data-sprint="${dr.id}">60-second sprint</button></div>${b?`<p class="small mute" style="margin:8px 0 0">Sprint best: <b>${b}</b></p>`:''}`}</div>`}
+const swH=(key,label)=>`<label class="tog"><span>${label}</span><button type="button" class="sw ${S.set[key]?'on':''}" role="switch" aria-checked="${!!S.set[key]}" aria-label="${label}" data-sw="${key}"><i></i></button></label>`;
 const segH=(key,vals)=>`<div class="seg" data-seg="${key}">${vals.map(([v,l])=>`<button class="${S.set[key]===v?'on':''}" data-v="${esc(JSON.stringify(v))}">${l}</button>`).join('')}</div>`;
 function vPractice(){main.innerHTML=`${LT('Practice')}<p class="mute">Free drills on any topic, whatever lessons you've done. Every answer also feeds your spaced-repetition reviews.</p>
- <div class="card" style="margin:16px 0"><h3>Note reading settings</h3><div class="row" style="gap:18px;align-items:flex-start"><div class="field"><span class="small mute">Clef</span>${segH('clef',[['t','Treble'],['b','Bass'],['both','Both']])}</div><div class="field"><span class="small mute">Range</span>${segH('ledger',[[false,'On the staff'],[true,'+ ledger lines']])}</div><div class="field"><span class="small mute">Sharps and flats</span>${segH('accs',[[false,'Off'],[true,'On']])}</div></div></div>
+ <div class="card" style="margin:16px 0"><h3>Note reading settings</h3><div class="row" style="gap:18px;align-items:flex-start"><div class="field"><span class="small mute">Clef</span>${segH('clef',[['t','Treble'],['b','Bass'],['both','Both']])}</div><div class="field" style="min-width:min(100%,260px)">${swH('ledger','Ledger lines')}${swH('accs','Sharps and flats')}</div></div></div>
  <div class="grid">${DRILLS.map(drillCard).join('')}</div>`}
 function startDrill(id,sprint){const dr=DRILLS.find(x=>x.id==id);startGame({kind:'practice',title:dr.t,gen:dr.gen(),n:sprint?0:20,sprint,key:id})}
 
@@ -720,7 +743,7 @@ function vRef(){const t=refMinor?relMin(refKey):kTon(refKey),sc=refMinor?scaleOf
  <div class="grid" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))"><div class="card"><h3>Intervals</h3><table><tr><th>Name</th><th>Half steps</th><th>Song cue</th><th></th></tr>${INT.map(i=>`<tr><td><b>${i.name}</b> <span class="mute small">${i.k}</span></td><td>${i.s}</td><td class="small">${i.song}</td><td>${playBtn([60,60+i.s],'')}</td></tr>`).join('')}</table></div>
  <div class="card"><h3>Note values in 4/4</h3><div class="symrow">${Object.keys(RV).map(k=>`<div>${symSVG(k)}${RV[k][1]}<br><b>${fmtB(RV[k][0])}</b></div>`).join('')}</div>
  <h3 style="margin-top:18px">Triads</h3><table><tr><th>Type</th><th>Half steps</th><th>Example</th><th></th></tr>${Object.entries(TRI).map(([k,v])=>{const c=triad({l:0,a:0,o:4},k);return`<tr><td><b>${v[2]}</b></td><td>${v[0][1]} + ${v[1][1]-v[0][1]}</td><td>${c.map(p=>esc(nm(p))).join(' ')}</td><td>${playBtn(c.map(midi),'','chord')}</td></tr>`}).join('')}</table></div></div>`;
- $('#rmaj').onclick=()=>{refMinor=false;vRef()};$('#rmin').onclick=()=>{refMinor=true;vRef()}}
+ $('#rmaj').onclick=e=>{refMinor=false;segPick(e.currentTarget);setTimeout(vRef,300)};$('#rmin').onclick=e=>{refMinor=true;segPick(e.currentTarget);setTimeout(vRef,300)}}
 
 /* ---------- progress ---------- */
 function vProgress(){const all=Object.values(S.items),tq=all.reduce((s,r)=>s+r.n,0),tc=all.reduce((s,r)=>s+r.c,0),daysP=Object.values(S.days).filter(d=>d.q).length;
@@ -743,11 +766,11 @@ function openSettings(first){const sh=$('#sheet');
  <div class="field"><b>Note names</b>${segH('names',[['letters','C D E'],['solfege','do re mi'],['both','Both']])}</div>
  <div class="field"><b>7th note in solfège</b>${segH('ti',[[false,'si (fixed do)'],[true,'ti']])}</div>
  <div class="field"><b>Daily goal</b>${segH('goal',[[10,'10 correct'],[20,'20'],[30,'30'],[50,'50']])}</div>
- <div class="field"><b>Sound</b>${segH('sound',[[true,'On'],[false,'Off']])}</div>
+ <div class="field">${swH('sound','Sound')}</div>
  <p class="small mute">${syncMsg}</p><div class="install" id="inst" style="margin-bottom:12px"><button class="btn ghost wide" id="instb">Install on this device</button></div><button class="btn wide" id="shok">${first?'Let’s start':'Done'}</button></div></div>`;
   if(deferredPrompt){$('#inst').classList.add('show');$('#instb').onclick=async()=>{deferredPrompt.prompt();deferredPrompt=null;$('#inst').classList.remove('show')}}
   $('#shok').onclick=()=>{S.set.welcomed=true;save();sh.innerHTML='';render()};$('#shbg').onclick=e=>{if(e.target.id=='shbg'){S.set.welcomed=true;save();sh.innerHTML='';render()}};
-  $$('[data-seg]',sh).forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.set[sg.dataset.seg]=JSON.parse(b.dataset.v);save();draw()})};draw()}
+  $$('[data-seg]',sh).forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.set[sg.dataset.seg]=JSON.parse(b.dataset.v);save();segPick(b)})};draw()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const t=e.target;
@@ -761,7 +784,8 @@ document.addEventListener('click',e=>{const t=e.target;
  const sp=t.closest('[data-sprint]');if(sp){startDrill(sp.dataset.sprint,true);return}
  if(t.closest('[data-tap]')){TP=null;main.dataset.v='tap';vTap();return}
  const cf=t.closest('[data-cof]');if(cf){refKey=+cf.dataset.cof;if(route=='reference')vRef();return}
- const sg=t.closest('main [data-seg] button');if(sg){const k=sg.closest('[data-seg]').dataset.seg;S.set[k]=JSON.parse(sg.dataset.v);save();vPractice();return}
+ const sg=t.closest('main [data-seg] button');if(sg){const k=sg.closest('[data-seg]').dataset.seg;S.set[k]=JSON.parse(sg.dataset.v);save();segPick(sg);return}
+ const sw=t.closest('[data-sw]');if(sw){const k=sw.dataset.sw;S.set[k]=!S.set[k];save();sw.classList.toggle('on',S.set[k]);sw.setAttribute('aria-checked',S.set[k]);buzz(8);if(k=='sound'&&S.set.sound)tone(72,0,.3,.12);return}
  const an=t.closest('[data-ans]');if(an&&G){answer(JSON.parse(an.dataset.ans));return}});
 document.addEventListener('pointerdown',e=>{const k=e.target.closest&&e.target.closest('[data-m]');if(!k)return;const m=+k.dataset.m;
  if(G&&!G.answered&&$('#kbf')&&$('#kbf').contains(k)){e.preventDefault();if(G.q.kind=='key')answer(m);else if(G.q.kind=='build'){tone(m,0,.8);const i=G.sel.indexOf(m);if(i>=0)G.sel.splice(i,1);else if(G.sel.length<G.q.need)G.sel.push(m);updSel()}return}
@@ -779,6 +803,26 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))re
  if(q.kind=='place'){if(e.key=='ArrowUp'){e.preventDefault();setPlace((G.pd??q.range[0]+4)+1)}if(e.key=='ArrowDown'){e.preventDefault();setPlace((G.pd??q.range[0]+4)-1)}if(e.key=='Enter'&&G.pd!=null)answer(G.pd)}});
 function onHash(){const h=location.hash.slice(1);const r=['today','learn','practice','reference','progress'].includes(h)?h:'today';endGame();lessonPos=null;TP=null;TPrun=null;route=r;render()}
 window.addEventListener('hashchange',onHash);
+/* ---------- tap pill glide ---------- */
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pillTo(box,btn,anim,cls,inset=0){let g=box.querySelector(':scope>.'+cls);if(!g){g=document.createElement('i');g.className=cls;g.setAttribute('aria-hidden','true');box.prepend(g)}
+ if(!btn||!btn.offsetWidth){g.style.opacity=0;return}
+ const to={x:btn.offsetLeft+inset,y:btn.offsetTop+inset,w:btn.offsetWidth-2*inset,h:btn.offsetHeight-2*inset},from=g._p;g._p=to;g.style.opacity=1;
+ const tf=(p,sx=1,sy=1)=>`translate(${p.x}px,${p.y}px)`;
+ g.style.transform=tf(to);g.style.width=to.w+'px';g.style.height=to.h+'px';box.classList.add('ready');
+ if(anim&&from&&g.animate&&!calm()&&(from.x!=to.x||from.y!=to.y)){const row=Math.abs(from.y-to.y)<2,col=Math.abs(from.x-to.x)<2;
+  const mid=row?{x:Math.min(from.x,to.x),y:to.y,w:Math.max(from.x+from.w,to.x+to.w)-Math.min(from.x,to.x),h:to.h*.86}:col?{x:to.x,y:Math.min(from.y,to.y),w:to.w*.92,h:Math.max(from.y+from.h,to.y+to.h)-Math.min(from.y,to.y)}:null;
+  const k=p=>({transform:tf(p),width:p.w+'px',height:p.h+'px'});
+  g.animate(mid?[k(from),{...k({...mid,y:row?mid.y+to.h*.07:mid.y,x:col?mid.x+to.w*.04:mid.x}),offset:.42},k(to)]:[k(from),k(to)],{duration:440,easing:'cubic-bezier(.32,1.28,.45,1)'})}}
+function segPick(btn){const sg=btn.closest('.seg');$$(':scope>button',sg).forEach(b=>b.classList.toggle('on',b==btn));pillTo(sg,btn,true,'glide');buzz(6)}
+function layoutPills(){$$('.seg').forEach(sg=>pillTo(sg,sg.querySelector(':scope>button.on'),false,'glide'));tabGlide(false)}
+let tabPrev=null;
+function tabGlide(anim){const nav=$('#tabs'),a=$('#tabs a.on');if(!nav)return;const bar=getComputedStyle(nav).flexDirection=='row';pillTo(nav,a,anim&&a!=tabPrev,'tglide',bar?5:0);tabPrev=a}
+let pillRaf=0;const schedulePills=()=>{cancelAnimationFrame(pillRaf);pillRaf=requestAnimationFrame(()=>{$$('.seg:not(.ready)').forEach(sg=>pillTo(sg,sg.querySelector(':scope>button.on'),false,'glide'))})};
+new MutationObserver(schedulePills).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('resize',()=>requestAnimationFrame(layoutPills));
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.seg>button');if(!b)return;const sg=b.closest('.seg');if(b.classList.contains('on'))sg.classList.add('press')});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,()=>$$('.seg.press').forEach(s=>s.classList.remove('press')),true));
 document.addEventListener('click',e=>{if(e.target.closest('[data-settings]'))openSettings(false);else if(e.target.closest('[data-streak]'))location.hash='progress'});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 if('serviceWorker' in navigator&&location.protocol=='https:'&&location.hostname.endsWith('github.io')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
