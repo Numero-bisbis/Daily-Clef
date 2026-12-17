@@ -309,7 +309,18 @@ const merge=j=>{const b=blank();return{...b,...j,set:{...b.set,...(j.set||{})}}}
 let S=blank();
 try{const j=JSON.parse(localStorage.getItem(LSK)||'null');if(j&&j.v==1)S=merge(j)}catch(e){}
 let saveT=null,DB=null,UID=null,cloudBusy=false,cloudDirty=false,syncMsg='Progress is saved in this browser.';
-function save(){S.upd=Date.now();try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(cloudSave,2000)}
+function save(){S.upd=Date.now();try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(cloudSave,2000);mmCheck()}
+/* ---------- Murmur: tick the "Music theory" habit when the daily goal is reached ---------- */
+// The connection code comes from Murmur → Settings → Connect your apps. It holds Murmur's address and a key that can only send habit check-ins.
+function mmParse(code){try{const m=/^murmur:([A-Za-z0-9_-]+)$/.exec(String(code||'').trim());if(!m)return null;const b=m[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(atob(b+'='.repeat((4-b.length%4)%4)));
+  return /^https:\/\/[^/]+\/api\/ingest$/.test(j.u)&&/^mm_[A-Za-z0-9_-]{10,}$/.test(j.k)?j:null}catch(e){return null}}
+let mmBusy=false,mmMsg='';
+async function mmSend(day){const c=mmParse(S.set.murmur);if(!c)return false;const d=S.days[day];if(!d)return false;
+  const r=await fetch(c.u,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.k},body:JSON.stringify({habit:'theory',name:'Music theory',date:day,done:!!d.met,value:d.c,unit:'correct answers',source:'Daily Clef'})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||(j.errors&&j.errors[0]&&j.errors[0].error)||('Murmur said '+r.status));return true}
+function mmCheck(){if(mmBusy||!S.set.murmur)return;const day=dk(),d=S.days[day];if(!d||!d.met||d.mm)return;mmBusy=true;
+  mmSend(day).then(ok=>{if(ok){d.mm=true;mmMsg='Today sent to Murmur.';try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}}}).catch(e=>{mmMsg='Couldn’t reach Murmur: '+e.message}).finally(()=>{mmBusy=false})}
+window.addEventListener('online',mmCheck);
 async function cloudSave(){if(!DB)return;if(cloudBusy){cloudDirty=true;return}cloudBusy=true;try{await DB.doc('data/users/'+UID+'/state').set({json:JSON.stringify(S),upd:S.upd})}catch(e){console.warn('sync',e)}cloudBusy=false;if(cloudDirty){cloudDirty=false;cloudSave()}}
 async function cloudInit(){try{const c=window.claude;if(!c||!c.use)return;const db=await c.use('db');const user=db&&await c.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;DB=db;UID=id;
  const snap=await DB.doc('data/users/'+UID+'/state').get();
@@ -767,8 +778,18 @@ function openSettings(first){const sh=$('#sheet');
  <div class="field"><b>7th note in solfège</b>${segH('ti',[[false,'si (fixed do)'],[true,'ti']])}</div>
  <div class="field"><b>Daily goal</b>${segH('goal',[[10,'10 correct'],[20,'20'],[30,'30'],[50,'50']])}</div>
  <div class="field">${swH('sound','Sound')}</div>
+ <div class="field"><b>Murmur</b><span class="small mute">Paste the connection code from Murmur (Settings → Connect your apps). Each day you reach your goal, your Music theory habit in Murmur is ticked.</span>
+  <div class="row" style="gap:6px"><input id="mmcode" type="text" autocomplete="off" spellcheck="false" placeholder="murmur:…" value="${esc(S.set.murmur||'')}" style="flex:1;min-width:0;font:inherit;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#ccc);background:transparent;color:inherit"><button class="btn sm" id="mmsave">${S.set.murmur?'Update':'Connect'}</button></div>
+  <span class="small mute" id="mmmsg">${esc(mmMsg||(S.set.murmur?'Connected.':''))}</span></div>
  <p class="small mute">${syncMsg}</p><div class="install" id="inst" style="margin-bottom:12px"><button class="btn ghost wide" id="instb">Install on this device</button></div><button class="btn wide" id="shok">${first?'Let’s start':'Done'}</button></div></div>`;
   if(deferredPrompt){$('#inst').classList.add('show');$('#instb').onclick=async()=>{deferredPrompt.prompt();deferredPrompt=null;$('#inst').classList.remove('show')}}
+  $('#mmsave').onclick=async()=>{const v=$('#mmcode').value.trim(),m=$('#mmmsg');
+   if(!v){S.set.murmur='';save();m.textContent='Disconnected.';return}
+   if(!mmParse(v)){m.textContent='That doesn’t look like a Murmur connection code. It starts with murmur:';return}
+   S.set.murmur=v;save();m.textContent='Checking…';
+   try{const c=mmParse(v);const r=await fetch(c.u,{headers:{Authorization:'Bearer '+c.k}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Murmur said '+r.status));
+    const d=S.days[dk()];if(d&&d.met&&!d.mm){await mmSend(dk());d.mm=true;save()}
+    m.textContent='Connected. Each day you reach your goal, Murmur ticks Music theory.'}catch(e){m.textContent='Saved, but couldn’t reach Murmur: '+e.message}};
   $('#shok').onclick=()=>{S.set.welcomed=true;save();sh.innerHTML='';render()};$('#shbg').onclick=e=>{if(e.target.id=='shbg'){S.set.welcomed=true;save();sh.innerHTML='';render()}};
   $$('[data-seg]',sh).forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.set[sg.dataset.seg]=JSON.parse(b.dataset.v);save();segPick(b)})};draw()}
 
